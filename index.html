@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0c">
+<meta name="description" content="A private daily Salah tracker with calendar and Qaza count.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My Salah — Namaz Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#121519;--panel2:#191e23;--line:#292f35;--muted:#98a1a9;--text:#f4f5f6;--gold:#d8b56b;--green:#4fc28a;--red:#e16d72;--amber:#e5b85c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#252018 0%,var(--bg) 50%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));}
+.app{max-width:760px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 16px}.brand{display:flex;gap:11px;align-items:center}.mark{width:42px;height:42px;border:1px solid #705c34;border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:22px;background:#1b1914}.brand strong{display:block;letter-spacing:.12em;font-size:13px}.brand small{color:var(--muted)}button,select{font:inherit;color:inherit}.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px}
+.hero{border:1px solid #4b402a;background:linear-gradient(130deg,#211e17,#111417 65%);border-radius:22px;padding:20px;margin-bottom:16px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.17em;text-transform:uppercase}.hero h1{font-size:27px;margin:7px 0 2px}.dateLine{color:#b8b4aa}.progress{height:7px;border-radius:8px;background:#34312a;margin:17px 0 8px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#a78648,var(--gold));width:0%}.progressMeta{display:flex;justify-content:space-between;color:#c5bdad;font-size:12px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}.sectionhead h2{font-size:16px;margin:0}.sectionhead span{font-size:12px;color:var(--muted)}
+.prayers{display:grid;gap:9px}.prayer{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px}.prayerIcon{width:39px;height:39px;border-radius:12px;background:#202329;display:grid;place-items:center;color:var(--gold);font-size:18px}.pinfo{flex:1;min-width:0}.pinfo b{display:block}.pinfo small{color:var(--muted)}.state{font-size:11px;color:var(--muted);margin-top:2px}.actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.chip{border:1px solid var(--line);background:#1b2025;border-radius:9px;padding:7px 8px;font-size:11px}.chip.active.prayed{border-color:#347b5b;background:#14291f;color:#77dfa9}.chip.active.missed{border-color:#84474b;background:#301b1e;color:#ff9a9e}.chip.active.qaza{border-color:#80652f;background:#302817;color:#f0ce7f}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.monthnav strong{font-size:15px}.monthnav button{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:7px 11px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekday{text-align:center;color:var(--muted);font-size:10px;padding:4px 0}.day{min-height:43px;border:1px solid transparent;border-radius:10px;background:#191e23;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;cursor:pointer}.day.blank{background:transparent;cursor:default}.day.selected{border-color:var(--gold);background:#292318}.day.future{opacity:.25;cursor:not-allowed}.dots{display:flex;gap:2px}.dot{width:4px;height:4px;border-radius:50%;background:#515961}.dot.prayed{background:var(--green)}.dot.missed{background:var(--red)}.dot.qaza{background:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:4px}.stat .gold{color:var(--gold)}.legend{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:10px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.footer{color:#717a82;text-align:center;font-size:11px;padding:22px 8px}.hidden{display:none!important}.notice{color:var(--muted);font-size:12px;margin-top:10px}
+@media(min-width:620px){.prayers{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="mark">☾</div><div><strong>MY SALAH</strong><small>Personal prayer journal</small></div></div><button class="iconbtn" id="todayBtn">Today ↗</button></header>
+<section class="hero"><div class="eyebrow">A little consistency, every day</div><h1 id="greeting">Assalamu Alaikum</h1><div class="dateLine" id="dateLabel"></div><div class="progress"><span id="progressBar"></span></div><div class="progressMeta"><span id="progressText">0 of 5 prayed</span><span id="progressPct">0%</span></div></section>
+<div class="sectionhead"><h2>Today's prayers</h2><span>Tap a status to update</span></div>
+<section class="prayers" id="prayerList"></section>
+<div class="sectionhead"><h2>Prayer calendar</h2><span>From 16 Apr 2024</span></div>
+<section class="panel"><div class="monthnav"><button id="prevMonth" aria-label="Previous month">‹</button><strong id="monthTitle"></strong><button id="nextMonth" aria-label="Next month">›</button></div><div class="calendar" id="calendar"></div><div class="legend"><span><i style="background:var(--green)"></i>Prayed</span><span><i style="background:var(--red)"></i>Not prayed</span><span><i style="background:var(--amber)"></i>Qaza</span></div><div class="notice">Choose any past date to review or edit its five prayers.</div></section>
+<div class="sectionhead"><h2>Your progress</h2><span>All tracked days</span></div>
+<section class="stats">
+<div class="stat"><small>Prayed</small><strong class="gold" id="totalPrayed">0</strong></div>
+<div class="stat"><small>Not prayed</small><strong id="totalMissed">0</strong></div>
+<div class="stat"><small>Qaza marked</small><strong id="totalQaza">0</strong></div>
+<div class="stat"><small>Completion</small><strong id="completion">0%</strong></div>
+</section>
+<div class="sectionhead"><h2>Data & privacy</h2></div>
+<section class="panel"><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="chip" id="exportBtn">Export backup</button><button class="chip" id="importBtn">Import backup</button><button class="chip" id="clearBtn">Clear all records</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><div class="notice">Your prayer records are saved in this browser on this device. Export a backup before clearing browser data or changing phones.</div></section>
+<div class="footer">Made for reflection, not judgement. Start where you are.</div>
+</div>
+<script>
+const START='2024-04-16', KEY='my-salah-records-v1', names=['Fajr','Zuhr','Asr','Maghrib','Isha'], icons=['☀','◉','◌','☼','☾'];
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>parse(s).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+let records={};try{records=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){records={}}
+let selected=todayISO(), month=parse(todayISO()); if(month<parse(START))month=parse(START);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(records));
+const getDay=d=>records[d]||{};
+const count=(d,s)=>names.filter(n=>getDay(d)[n]===s).length;
+function setStatus(day,name,status){if(!records[day])records[day]={};if(records[day][name]===status)delete records[day][name];else records[day][name]=status;if(!Object.keys(records[day]).length)delete records[day];save();render()}
+function renderPrayers(){const data=getDay(selected);document.getElementById('prayerList').innerHTML=names.map((n,i)=>{let s=data[n]||'';return `<article class="prayer"><div class="prayerIcon">${icons[i]}</div><div class="pinfo"><b>${n}</b><small>${s==='prayed'?'Completed':s==='missed'?'Not prayed':s==='qaza'?'Qaza':'Not marked'}</small></div><div class="actions"><button class="chip ${s==='prayed'?'active prayed':''}" data-p="${n}" data-s="prayed">Prayed</button><button class="chip ${s==='missed'?'active missed':''}" data-p="${n}" data-s="missed">Missed</button><button class="chip ${s==='qaza'?'active qaza':''}" data-p="${n}" data-s="qaza">Qaza</button></div></article>`}).join('');
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>setStatus(selected,b.dataset.p,b.dataset.s)));
+const done=count(selected,'prayed');document.getElementById('progressBar').style.width=(done/5*100)+'%';document.getElementById('progressText').textContent=`${done} of 5 prayed`;document.getElementById('progressPct').textContent=(done*20)+'%';
+document.getElementById('dateLabel').textContent=fmt(selected)}
+function renderCalendar(){const y=month.getFullYear(),m=month.getMonth();document.getElementById('monthTitle').textContent=month.toLocaleDateString(undefined,{month:'long',year:'numeric'});let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),out=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="weekday">${x}</div>`).join('');
+for(let i=0;i<first;i++)out+='<div class="day blank"></div>';for(let d=1;d<=days;d++){let iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,future=iso>todayISO(),old=iso<START,st=getDay(iso);let dots=names.map(n=>`<i class="dot ${st[n]||''}"></i>`).join('');out+=`<button class="day ${iso===selected?'selected':''} ${future||old?'future':''}" data-day="${iso}" ${future||old?'disabled':''}><span>${d}</span><span class="dots">${dots}</span></button>`}
+document.getElementById('calendar').innerHTML=out;document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.day;render()}));document.getElementById('prevMonth').disabled=(y===2024&&m===3);document.getElementById('nextMonth').disabled=(y===new Date().getFullYear()&&m===new Date().getMonth())}
+function renderStats(){let p=0,mi=0,q=0,total=0;for(const day of Object.values(records))for(const n of names){if(day[n]){total++;if(day[n]==='prayed')p++;if(day[n]==='missed')mi++;if(day[n]==='qaza')q++}}document.getElementById('totalPrayed').textContent=p;document.getElementById('totalMissed').textContent=mi;document.getElementById('totalQaza').textContent=q;document.getElementById('completion').textContent=(total?Math.round(p/total*100):0)+'%'}
+function render(){renderPrayers();renderCalendar();renderStats()}
+document.getElementById('prevMonth').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);renderCalendar()};
+document.getElementById('nextMonth').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);renderCalendar()};
+document.getElementById('todayBtn').onclick=()=>{selected=todayISO();month=parse(selected);render()};
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-salah-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!obj||typeof obj!=='object'||Array.isArray(obj))throw 0;records=obj;save();render();alert('Backup imported.')}catch(_){alert('That backup file could not be read.')}e.target.value=''};
+document.getElementById('clearBtn').onclick=()=>{if(confirm('Permanently clear all prayer records on this device? Export a backup first if needed.')){records={};save();render()}};
+if(selected<START)selected=START;render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
